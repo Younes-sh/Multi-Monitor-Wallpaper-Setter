@@ -5,7 +5,11 @@ a = Analysis(
     ['dual_wallpaper.py'],
     pathex=[],
     binaries=[],
-    datas=[('icon.ico', '.')],
+    datas=[
+    ('icon.ico', '.'),
+    ('Square44x44Logo.png', '.'),
+    ('Square150x150Logo.png', '.')
+],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
