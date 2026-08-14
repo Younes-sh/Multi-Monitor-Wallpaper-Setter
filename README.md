@@ -77,3 +77,19 @@ which have no equivalent on macOS or Linux.
 ## License
 
 © UP — ultrapixel.app. All rights reserved.
+
+
+
+
+
+
+# Structure
+
+DESKTOP-BACKGROUND/
+├── dual_wallpaper.py      # رابط کاربری اصلی (ویرایش شده)
+├── wallpaper_engine.py   # مدیریت بک‌گراند استاتیک و Hook به ویندوز (جدید)
+├── live_wallpapers.py    # موتور اجرای ویدیو و افکت هکری/ماتریس (جدید)
+├── license_manager.py    # مدیریت لایسنس Pro و آماده‌سازی برای MS Store (جدید)
+├── icon_shadow.py        # کامپوننت سایه آیکون‌ها (دست‌نخورده)
+├── dual_wallpaper.spec   # تنظیمات PyInstaller
+└── icon.ico

@@ -1,16 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
 
-
 a = Analysis(
     ['dual_wallpaper.py'],
     pathex=[],
     binaries=[],
     datas=[
-    ('icon.ico', '.'),
-    ('Square44x44Logo.png', '.'),
-    ('Square150x150Logo.png', '.')
-],
-    hiddenimports=[],
+        ('icon.ico', '.'),
+        ('Square44x44Logo.png', '.'),
+        ('Square150x150Logo.png', '.')
+    ],
+    hiddenimports=['PyQt6.QtMultimedia', 'PyQt6.QtMultimediaWidgets'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
