@@ -3,14 +3,28 @@ import uuid
 import tempfile
 import subprocess
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QImage, QPainter, QColor
+from PyQt6.QtGui import QImage, QPainter, QColor, QImageReader, QTransform
 
 
-def process_image_fitting(image_path: str, target_width: int, target_height: int, mode: str) -> str:
-    """Scales, crops, or positions the image according to selected mode."""
-    image = QImage(image_path)
+def load_image_with_exif_rotation(image_path: str) -> QImage:
+    """Reads image file taking EXIF orientation metadata into account."""
+    reader = QImageReader(image_path)
+    reader.setAutoTransform(True)
+    image = reader.read()
     if image.isNull():
-        return image_path
+        image = QImage(image_path)
+    return image
+
+
+def process_image_fitting(image_path: str, target_width: int, target_height: int, mode: str, rotation_angle: int = 0) -> str:
+    """Scales, crops, rotates, and positions the image on the display surface."""
+    image = load_image_with_exif_rotation(image_path)
+    if image.isNull():
+        return ""  # Return empty string if file is not a valid image
+
+    if rotation_angle != 0:
+        transform = QTransform().rotate(rotation_angle)
+        image = image.transformed(transform, Qt.TransformationMode.SmoothTransformation)
 
     canvas = QImage(target_width, target_height, QImage.Format.Format_ARGB32)
     canvas.fill(QColor(0, 0, 0))
@@ -43,6 +57,8 @@ def process_image_fitting(image_path: str, target_width: int, target_height: int
     return temp_path
 
 
+
+
 def apply_static_wallpapers_via_powershell(monitor_data: list) -> tuple[bool, str]:
     """Calls Windows IDesktopWallpaper COM API via PowerShell STA thread."""
     monitor_calls = []
@@ -52,11 +68,15 @@ def apply_static_wallpapers_via_powershell(monitor_data: list) -> tuple[bool, st
         path = item["path"]
         geo = item["screen"].geometry()
         mode = item["mode"]
+        rotation = item.get("rotation", 0)
 
         if not path or not os.path.exists(path):
             continue
 
-        processed_path = process_image_fitting(path, geo.width(), geo.height(), mode)
+        processed_path = process_image_fitting(path, geo.width(), geo.height(), mode, rotation)
+        if not processed_path:
+            continue
+
         temp_files.append(processed_path)
 
         escaped_path = processed_path.replace("'", "''")
@@ -66,7 +86,9 @@ def apply_static_wallpapers_via_powershell(monitor_data: list) -> tuple[bool, st
         }}""")
 
     if not monitor_calls:
-        return False, "No valid image paths selected."
+        return False, "No valid image files selected."
+
+        
 
     monitor_calls_code = "".join(monitor_calls)
 

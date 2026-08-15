@@ -1,3 +1,4 @@
+import os
 import random
 import ctypes
 import ctypes.wintypes as wt
@@ -108,8 +109,11 @@ class HackerMatrixWidget(QWidget):
 
     def stop(self):
         self.timer.stop()
+        hwnd = int(self.winId())
+        user32.SetParent(hwnd, 0)
         self.hide()
         self.close()
+        self.deleteLater()
         refresh_desktop()
 
     def paintEvent(self, event):
@@ -162,6 +166,29 @@ class VideoWallpaperWidget(QWidget):
 
     def stop(self):
         self.media_player.stop()
+        hwnd = int(self.winId())
+        user32.SetParent(hwnd, 0)
         self.hide()
         self.close()
+        self.deleteLater()
+        refresh_desktop()
+
+    
+    def close_all_live_wallpapers():
+        #   تمام پنجره‌های والپیپر زنده متصل به WorkerW را می‌بندد.
+        parent_hwnd = get_workerw()
+        if not parent_hwnd:
+            return
+
+        current_pid = os.getpid()
+
+    def enum_child_proc(hwnd, lparam):
+        pid = wt.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if pid.value == current_pid:
+            user32.SendMessageW(hwnd, 0x0010, 0, 0)  # ارسال دستور WM_CLOSE
+        return True
+
+        WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+        user32.EnumChildWindows(parent_hwnd, WNDENUMPROC(enum_child_proc), 0)
         refresh_desktop()

@@ -9,7 +9,7 @@ a = Analysis(
         ('Square44x44Logo.png', '.'),
         ('Square150x150Logo.png', '.')
     ],
-    hiddenimports=['PyQt6.QtMultimedia', 'PyQt6.QtMultimediaWidgets'],
+    hiddenimports=['PyQt6.QtMultimedia', 'PyQt6.QtMultimediaWidgets', 'winreg'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
